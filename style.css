@@ -1,183 +1,385 @@
 @font-face {
   font-family: "IBM VGA";
-  src: url('fonts/Px437_IBM_VGA_8x16.ttf') format('truetype');
+  src: url("fonts/Px437_IBM_VGA_8x16.ttf") format("truetype");
   font-weight: normal;
   font-style: normal;
 }
 
-a {
-  color: rgb(136, 35, 35);
-  text-decoration:wavy;
-  text-shadow:none;
+/* IBM VGA Dark Theme (Default) */
+:root,
+:root[data-theme="dark"] {
+  --vga-bg: #000000;
+  --vga-surface: #0a0a10;
+  --vga-surface-alt: #050508;
+  --vga-border: #555555;
+  --vga-primary: #55ffff;
+  --vga-secondary: #ff5555;
+  --vga-status: #55ff55;
+  --vga-text: #cccccc;
+  --vga-muted: #888888;
+  --vga-badge-text: #000000;
+  --vga-btn-hover-text: #000000;
+  --vga-glow: rgba(85, 255, 255, 0.14);
+  --vga-tag-bg: rgba(85, 255, 85, 0.1);
+  --font-retro: "IBM VGA", "Courier New", monospace;
 }
 
-a:hover{
-  color: #cccccc;
-  text-decoration:wavy;
-  text-shadow:none;
+/* IBM VGA Bright Theme */
+:root[data-theme="bright"] {
+  --vga-bg: #d8d8d0;
+  --vga-surface: #ecece6;
+  --vga-surface-alt: #e2e2da;
+  --vga-border: #555555;
+  --vga-primary: #0000aa;
+  --vga-secondary: #aa0000;
+  --vga-status: #008080;
+  --vga-text: #111111;
+  --vga-muted: #444444;
+  --vga-badge-text: #ffffff;
+  --vga-btn-hover-text: #ffffff;
+  --vga-glow: rgba(0, 0, 170, 0.12);
+  --vga-tag-bg: rgba(0, 128, 128, 0.1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: #000000; /* Make it white if you need */
-  color: #cccccc;
-  text-shadow: 4px 4px 0 #882323;
-  font-family: 'IBM VGA', BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  margin: 0;
+  padding: 0;
+  background: var(--vga-bg);
+  color: var(--vga-text);
+  font-family: var(--font-retro);
+  line-height: 1.5;
+  overflow-x: hidden;
+  min-height: 100vh;
 }
 
-h1 {
-  padding: 20px;
+/* Native Canvas Logic Analyzer Lateral Rails */
+#automaton-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
 }
 
-p {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-#gen_col {
-  position: fixed;  
-  top: 0;
-  width: 100px;
-  height: 1000px;
-}
-
-@media screen and (max-width: 600px) {
-  #gen_col {
+@media (max-width: 860px) {
+  #automaton-canvas {
     display: none;
   }
 }
 
-#header {
-  position: fixed;
-  top: 0;
-  width: 100%;
-  height:60px;
-  display: flex;
-  z-index: 99;
-  justify-content: center;
-  align-items: center;
+/* Shell & Topbar */
+.shell {
+  position: relative;
+  z-index: 1;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 20px 28px 64px;
 }
 
-.header_buttom:hover {
-  color: #882323;
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  background: var(--vga-surface);
+  border: 2px solid var(--vga-primary);
+  box-shadow: 4px 4px 0 var(--vga-surface-alt), 0 0 16px var(--vga-glow);
+  margin-bottom: 24px;
+}
+
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.15rem;
+  color: var(--vga-primary);
+  letter-spacing: 0.04em;
+}
+
+.status-pulse {
+  width: 9px;
+  height: 9px;
+  background: var(--vga-status);
+  box-shadow: 0 0 8px var(--vga-status);
+}
+
+.topbar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.topbar-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.topbar-nav a,
+.theme-toggle {
+  color: var(--vga-text);
+  background: transparent;
+  text-decoration: none;
+  padding: 4px 10px;
+  border: 1px solid var(--vga-border);
+  font-family: var(--font-retro);
+  font-size: 0.92rem;
   cursor: pointer;
-  text-decoration:wavy;
-  text-shadow:none;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
 }
 
-#header_blank {
+.topbar-nav a:hover {
+  border-color: var(--vga-secondary);
+  color: var(--vga-secondary);
+}
+
+.theme-toggle {
+  border-color: var(--vga-primary);
+  color: var(--vga-primary);
+}
+
+.theme-toggle:hover {
+  background: var(--vga-primary);
+  color: var(--vga-btn-hover-text);
+}
+
+/* Asymmetric 2-Column Layout */
+.main-grid {
+  display: grid;
+  grid-template-columns: 310px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+/* Left Sticky Operator Dossier */
+.dossier {
+  position: sticky;
+  top: 20px;
+  background: var(--vga-surface);
+  border: 2px solid var(--vga-border);
+  border-top: 4px solid var(--vga-primary);
+  padding: 18px;
+}
+
+.dossier h2 {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  color: var(--vga-primary);
+  letter-spacing: 0.08em;
+}
+
+.dossier-conway {
   width: 100%;
-  height:120px;
+  height: 150px;
+  object-fit: cover;
+  border: 2px solid var(--vga-border);
+  margin-bottom: 14px;
+  display: block;
 }
 
-#content_box {
-  height:60px;
-  margin: auto;
-  border-style: solid;
-  border-width: 3px;
-  box-shadow: 4px 4px #882323;
-  background-color: #000000;
+.dossier-bio {
+  margin: 0 0 16px;
+  font-size: 0.96rem;
+  line-height: 1.55;
+  color: var(--vga-text);
+}
+
+.dossier-tags {
   display: flex;
-  justify-content:left;
-  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
 }
 
-.flex_display {
+.dossier-tag {
+  font-size: 0.78rem;
+  padding: 2px 7px;
+  border: 1px solid var(--vga-status);
+  color: var(--vga-status);
+  background: var(--vga-tag-bg);
+}
+
+.dossier-channels {
+  border-top: 1px dashed var(--vga-border);
+  padding-top: 12px;
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-#experience_block {
-  padding-top: 80px;
+.dossier-channels a {
+  color: var(--vga-primary);
+  text-decoration: none;
+  font-size: 0.85rem;
+  padding: 3px 8px;
+  border: 1px solid var(--vga-primary);
 }
 
-#about_block {
-  padding-top: 80px;
+.dossier-channels a:hover {
+  background: var(--vga-primary);
+  color: var(--vga-btn-hover-text);
 }
 
-#about_text {
-  text-align: center;
-  padding-left: 20%;
-  padding-right: 5%;
-  width: 40%;
-}
-
-#conway {
-  width: 20%;
-  height: 20%;
-  rotate: 90deg;
-}
-
-#exp_symbol {
-  max-width:100%;
-  max-height: 100%;
-}
-
-#contact_block {
-  padding-top: 80px;
-}
-
-.center {
-  text-align: center;
-}
-
-.side_side {
+/* Right Feed */
+.feed {
   display: flex;
-  width: 100%;
-}
-
-.left-50 {
-  text-align: center;
-  width: 50%;
-}
-
-.left-20 {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: right;
-  width: 20%;
-}
-
-.left-70 {
   flex-direction: column;
-  text-align: center;
-  width: 60%;
+  gap: 22px;
+  min-width: 0;
 }
 
-.right-50 {
-  text-align: center;
-  width: 50%;
+.panel {
+  background: var(--vga-surface);
+  border: 2px solid var(--vga-border);
+  padding: 20px 22px;
 }
 
-.right-20 {
+.panel-head {
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  justify-content: center;
-  width: 20%;
+  border-bottom: 2px solid var(--vga-border);
+  padding-bottom: 8px;
+  margin-bottom: 16px;
 }
 
-.right-70 {
-  flex-direction: column;
-  text-align: center;
-  width: 70%;
+.panel-head h1 {
+  margin: 0;
+  font-size: 1.35rem;
+  color: var(--vga-primary);
 }
 
-.padding {
-  width: 10%;
+.panel-code {
+  font-size: 0.8rem;
+  color: var(--vga-muted);
 }
 
-.little-padding {
-  width: 1%;
+/* Projects */
+.project-card {
+  padding: 14px;
+  border: 1px solid var(--vga-border);
+  background: var(--vga-surface-alt);
 }
 
-.up-padding {
-  height: 40px;
+.project-card + .project-card {
+  margin-top: 14px;
 }
 
-.exp-title {
-  width: 80%;
-}
-.exp-body {
-  max-width: 80%;
+.badge {
+  display: inline-block;
+  font-size: 0.8rem;
+  color: var(--vga-badge-text);
+  background: var(--vga-status);
+  padding: 2px 8px;
+  margin-bottom: 8px;
 }
 
+.project-card h2 {
+  margin: 0 0 6px;
+  font-size: 1.2rem;
+  color: var(--vga-text);
+}
+
+.project-card p {
+  margin: 0 0 12px;
+  color: var(--vga-muted);
+  font-size: 0.96rem;
+}
+
+.project-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-retro {
+  display: inline-block;
+  padding: 6px 12px;
+  border: 1px solid var(--vga-primary);
+  color: var(--vga-primary);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.btn-retro:hover {
+  background: var(--vga-primary);
+  color: var(--vga-btn-hover-text);
+}
+
+/* Experience */
+.exp-item {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px dashed var(--vga-border);
+}
+
+.exp-item:first-child {
+  padding-top: 0;
+}
+
+.exp-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.exp-item img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  border: 1px solid var(--vga-border);
+  padding: 4px;
+  background: #000000;
+}
+
+.exp-body h2 {
+  margin: 0 0 4px;
+  font-size: 1.15rem;
+  color: var(--vga-secondary);
+}
+
+.exp-meta {
+  font-size: 0.9rem;
+  color: var(--vga-primary);
+  margin-bottom: 6px;
+}
+
+.exp-body p {
+  margin: 0;
+  color: var(--vga-text);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+/* Responsive Mobile Stacking */
+@media (max-width: 820px) {
+  .shell {
+    padding: 16px 14px 36px;
+  }
+
+  .main-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .dossier {
+    position: static;
+  }
+
+  .exp-item {
+    grid-template-columns: 1fr;
+  }
+}

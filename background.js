@@ -1,103 +1,123 @@
-function Dec_To_Bin(rules_index) {
-  //Converting Decimal to 8-bit Binary
-  bin_index = Number(rules_index).toString(2);
-  while (bin_index.length < 8)
-    bin_index = '0' + bin_index;
-    
-  return bin_index;
-}
+/**
+ * Dynamic native <canvas> Logic Analyzer Lateral Rails.
+ * Renders multi-channel digital square-wave traces and hex address markers
+ * along left and right desktop margins (>= 860px), adapting to Dark / Bright IBM VGA themes.
+ */
+(function initLogicAnalyzerRails() {
+  const canvas = document.getElementById("automaton-canvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
 
-function setup() {
-  //Graphics Settings
-  colorMode(HSL, 360)
-  noStroke();
-  frameRate(60);
-  
-  //Canvas Settings
-  let pageBody = select('body');
-  let pageHeight = pageBody.height;
-  if (windowWidth >= 800) {
-    let canva = createCanvas(windowWidth - 80, pageHeight);
-    canva.position(40, 0);
-    canva.style('z-index', -1);
-  }
-  else {
-    noLoop();
-    remove();
-  }
-  
-  //Cells Settings and Setup
-  cell_size = 10;
-  rows = 100/cell_size;
-  cols = height/cell_size;
-  cells = new Array(rows);
-  for (let i = 0; i < rows; i++) {
-    if ((i >= (rows/2) - 1) && (i < rows/2))
-      cells[i] = 1;
-    else
-      cells[i] = 0;
-  }
-  rules = Dec_To_Bin(57);
-  y = 0;
-}
-
-function draw() {
-  for (let i = 0; i < rows; i++) {
-    //fill(1 + (cells[i])*360);
-    if (cells[i] == 0)
-      noFill();
-    else
-      fill(0, 0, 288);
-    square(i*cell_size, y*cell_size, cell_size);
-  }
-
-  for (let i = rows - 1; i >= 0; i--) {
-    //fill(1 + (cells[i])*360);
-    if (cells[i] != 0)
-      noFill();
-    else
-      fill(0, 0, 288);
-    square(i*cell_size + windowWidth - 180, y*cell_size, cell_size);
-  }
-  
-  new_cells = new Array(rows);
-  for (let i = 0; i < rows; i++) {
-    new_cells[i] = 0;
-  }
-  
-  for (let i = 0; i < rows; i++) {
-    if (cells[max(i - 1, 0)] == 0) {
-      if (cells[i] == 0) {
-        if (cells[(i + 1) % rows] == 0)
-          new_cells[i] = rules[7];
-        else
-          new_cells[i] = rules[6];
-      }
-      else {
-        if (cells[(i + 1) % rows] == 0)
-          new_cells[i] = rules[5];
-        else
-          new_cells[i] = rules[4];
-      }
+  const RAIL_THEMES = {
+    dark: {
+      frame: "rgba(85, 255, 255, 0.18)",
+      primary: "rgba(85, 255, 255, 0.5)",
+      secondary: "rgba(255, 85, 85, 0.5)",
+      text: "rgba(136, 136, 136, 0.65)"
+    },
+    bright: {
+      frame: "rgba(0, 0, 170, 0.22)",
+      primary: "rgba(0, 0, 170, 0.55)",
+      secondary: "rgba(170, 0, 0, 0.5)",
+      text: "rgba(68, 68, 68, 0.65)"
     }
-    else {
-      if (cells[i] == 0) {
-        if (cells[(i + 1) % rows] == 0)
-          new_cells[i] = rules[3];
-        else
-          new_cells[i] = rules[2];
+  };
+
+  let animationId = null;
+  let tick = 0;
+
+  function getActiveRailTheme() {
+    const mode = document.documentElement.getAttribute("data-theme") === "bright" ? "bright" : "dark";
+    return RAIL_THEMES[mode];
+  }
+
+  function resizeCanvas() {
+    if (window.innerWidth < 860) {
+      canvas.width = 0;
+      canvas.height = 0;
+      return false;
+    }
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    return true;
+  }
+
+  function drawFrame() {
+    const w = canvas.width;
+    const h = canvas.height;
+    if (w === 0 || h === 0) {
+      animationId = null;
+      return;
+    }
+
+    const theme = getActiveRailTheme();
+    const scrollShift = window.scrollY * 0.35;
+    const railWidth = 84;
+    const leftX = 18;
+    const rightX = w - 18 - railWidth;
+
+    ctx.clearRect(0, 0, w, h);
+
+    [leftX, rightX].forEach((baseX, sideIdx) => {
+      ctx.strokeStyle = theme.frame;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(baseX, 16, railWidth, h - 32);
+
+      const channels = 3;
+      const colStep = railWidth / (channels + 1);
+      for (let c = 0; c < channels; c++) {
+        const cx = baseX + colStep * (c + 1);
+        const useSecondary = (c + sideIdx) % 2 === 1;
+        ctx.strokeStyle = useSecondary ? theme.secondary : theme.primary;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+
+        const segH = 18 + c * 6;
+        let prevHigh = false;
+        for (let y = 24; y < h - 24; y += segH) {
+          const phase = Math.floor((y + scrollShift + tick * (0.4 + c * 0.25)) / segH);
+          const high = ((phase * (c + 3) + sideIdx) % 3) === 0;
+          const xOff = high ? 7 : -7;
+          if (y === 24) {
+            ctx.moveTo(cx + xOff, y);
+          } else {
+            if (high !== prevHigh) {
+              ctx.lineTo(cx + xOff, y);
+            }
+            ctx.lineTo(cx + xOff, Math.min(y + segH, h - 24));
+          }
+          prevHigh = high;
+        }
+        ctx.stroke();
       }
-      else {
-        if (cells[(i + 1) % rows] == 0)
-          new_cells[i] = rules[1];
-        else
-          new_cells[i] = rules[0];
+
+      ctx.fillStyle = theme.text;
+      ctx.font = "10px monospace";
+      for (let y = 40; y < h - 30; y += 90) {
+        const addr = ((y + Math.floor(scrollShift)) & 0xff).toString(16).toUpperCase().padStart(2, "0");
+        ctx.fillText("0x" + addr, baseX + 6, y);
       }
+    });
+
+    tick += 1;
+    animationId = requestAnimationFrame(drawFrame);
+  }
+
+  function startAnimation() {
+    if (animationId !== null) {
+      cancelAnimationFrame(animationId);
+      animationId = null;
+    }
+    if (resizeCanvas()) {
+      animationId = requestAnimationFrame(drawFrame);
     }
   }
-  
-  cells = new_cells;
-  y++;
-  if(frameCount > cols)
-    noLoop();
-}
+
+  window.addEventListener("resize", startAnimation);
+  window.addEventListener("themechange", () => {
+    if (animationId === null) startAnimation();
+  });
+
+  startAnimation();
+})();

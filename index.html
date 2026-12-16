@@ -1,136 +1,76 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <script src="variables.js"></script>
-    <script src="libs/p5.js"></script>
-    <script>
-    var lobbyCode = "abcdefg";
-    document.getElementById("lobbyCode").innerHTML = lobbyCode;
-    </script>
-    <link rel="stylesheet" type="text/css" href="style.css">
-    <meta charset="utf-8" />
-    <title>Portfolio</title>
-    <link rel="icon" type="image/x-icon" href="media/favicon.png">
-  </head>
+<html lang="en" data-theme="dark">
 
-  <!--HEADER BUTTOMS SCRIPT-->
-  <script>
-    let experience_scroll = document.getElementById("experience");
-    function experience() {
-      document.getElementById("experience_block").scrollIntoView({ behavior: "smooth"});
-    }
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rafael Carro — Portfolio</title>
+  <link rel="icon" type="image/png" href="media/favicon.png" />
+  <link rel="stylesheet" type="text/css" href="style.css" />
+</head>
 
-    let about_scroll = document.getElementById("about");
-    function about() {
-      document.getElementById("about_block").scrollIntoView({ behavior: "smooth"});
-    }
+<body>
+  <canvas id="automaton-canvas" aria-hidden="true"></canvas>
 
-    let contact_scroll = document.getElementById("contact");
-    function contact() {
-      document.getElementById("contact_block").scrollIntoView({ behavior: "smooth"});
-    }
+  <div class="shell">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <span class="status-pulse" aria-hidden="true"></span>
+        <span>SYS.ONLINE // RAFAEL CARRO</span>
+      </div>
 
-    let val = document.getElementById('exp');
+      <div class="topbar-controls">
+        <nav class="topbar-nav" aria-label="Primary sections">
+          <a href="#projects">[01 PROJECTS]</a>
+          <a href="#experience">[02 EXPERIENCE]</a>
+        </nav>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle color theme">
+          [THEME: DARK]
+        </button>
+      </div>
+    </header>
 
-    </script>
+    <div class="main-grid">
+      <aside class="dossier" aria-label="Operator dossier and quick links">
+        <h2>// OPERATOR DOSSIER</h2>
+        <img id="sidebar-conway" class="dossier-conway" src="media/Conway_Example.gif"
+          alt="Conway's Game of Life cellular automaton" />
+        <p id="about-bio" class="dossier-bio"></p>
 
-  <!--GENERATIVE P5 PACKGROUND-->
-  <div id="gen_col">  
-    <script src="background.js"></script>
+        <div class="dossier-tags" aria-label="Core interests and languages">
+          <span class="dossier-tag">C / C++</span>
+          <span class="dossier-tag">TypeScript / JavaScript</span>
+          <span class="dossier-tag">Java / Kotlin</span>
+          <span class="dossier-tag">Python</span>
+          <span class="dossier-tag">Cybersecurity</span>
+        </div>
+
+        <div id="sidebar-links" class="dossier-channels" aria-label="Contact channels"></div>
+      </aside>
+
+      <main class="feed">
+        <section id="projects" class="panel">
+          <div class="panel-head">
+            <h1>PROJECTS</h1>
+            <span class="panel-code">CH_01 // DEPLOYED</span>
+          </div>
+          <div id="projects-list"></div>
+        </section>
+
+        <section id="experience" class="panel">
+          <div class="panel-head">
+            <h1>EXPERIENCE LOG</h1>
+            <span class="panel-code">CH_02 // HISTORY</span>
+          </div>
+          <div id="experience-list"></div>
+        </section>
+      </main>
+    </div>
   </div>
 
-  <body>
-    <!--HEADER-->
-    <div id="header">
-      <div id="content_box">
-        <h1 onclick="about()" id="about" class="header_buttom">[ABOUT]</h1>
-        <h1 onclick="experience()" id="experience" class="header_buttom">[EXPERIENCE]</h1>
-        <h1 onclick="contact()" id="contact" class="header_buttom">[CONTACT]</h1>
-      </div>
-    </div>
+  <script src="data.js" defer></script>
+  <script src="render.js" defer></script>
+  <script src="background.js" defer></script>
+</body>
 
-    <!--ABOUT-->
-    <div id="about_block">
-      <h1 class="center">ABOUT</h1>
-      <div class="flex_display">
-        <h2 id="about_text">Hi, I'm Rafael Carro, I study Computer Engineering at UNICAMP (Universidade Estadual de Campinas), Brazil.
-          My current interests are in competitive programming, cybersecurity and embbed systems. I have experience with C/C++,
-          JavaScript/TypeScript and Python.</h2>
-        <img id="conway" src="media/Conway_Example.gif">
-        <a href="https://yourusername.github.io/ThreeSolarSystemModel/" target="_blank">
-          🌌 Solar System Simulation
-        </a>
-      </div>
-    </div>
-
-    <!--EXPERIENCE-->
-    <div class="center" id="experience_block">
-      <h1>EXPERIENCE</h1>
-
-      <div class="side_side">
-        <div class="padding"></div>
-        <div class="left-20">
-          <img id="exp_symbol" src="media/Tenchi.png">
-        </div>
-        <div class="little-padding"></div>
-        <div class="little-padding"></div>
-        <div class="right-70">
-          <h1 class="exp-title"><<-- TENCHI SECURITY -->></h1>
-          <h2 class="exp-body">  Tenchi is a cybersecurity startup that focuses on third-parties security assessments. There I worked on the back-end
-            on the API team, where I used Node.JS and TypeScript to integrating the Zanshin engine and the portal front-end, furthermore the use of AWS
-            and github was essential in building it in a severless and secure way.
-          </h2>
-        </div>
-      </div>
-      <div class="up-padding"></div>
-
-      <div class="side_side">
-        <div class="padding"></div>
-        <div class="left-70">
-          <h1 class="exp-title"><<-- MARATONIC -->></h1>
-          <h2 class="exp-body">  I was schorlarship holder for MaratonIC throught 2023 for studies in competitive programming. There I competed
-            for UNICAMP in programming marathons and studied algorithms. I mostly competed in SBC national marathons, internal marathons and
-            Samsung-UNICAMP marathons and trained on Codeforces and LeetCode.
-          </h2>
-        </div>
-        <div class="right-20">
-          <img id="exp_symbol" src="media/MaratonIC.png">
-        </div>
-      </div>
-    </div>
-
-    <div class="side_side">
-      <div class="padding"></div>
-      <div class="left-20">
-        <img id="exp_symbol" src="media/Antares.png">
-      </div>
-      <div class="right-70">
-        <h1 class="exp-title"><<-- ANTARES FOGUETEMODELISMO-->></h1>
-        <h2 class="exp-body">  I worked at Antares as a member of the Eletronics Departament, there we developed our own Avionics and
-          Telemetry systems for suborbital rockets. There I worked closely at embbed systems and circuitry, developing PCB's and flight
-          control algorithms. For most of my time there I worked on the Aurora III 1km Rocket.
-        </h2>
-      </div>
-    </div>
-
-    <!--CONTACT INFO-->
-    <div id="contact_block">
-      <h1 class="center">CONTACT</h1>
-      <div class="side_side">
-        <div class="left-50">
-          <h2>PROFESSIONAL</h2>
-          <h2><a href="mailto:r240879@dac.unicamp.br">EMAIL</a></h2>
-          <h2><a href="https://www.linkedin.com/in/rafaelcarrog/">LINKEDIN</a></h2>
-          <h2><a href="https://github.com/RafaelCarro">GITHUB</a></h2>
-        </div>
-        <div class="right-50">
-          <h2>PERSONAL</h2>
-          <h2><a href="mailto:rafaelcgaudim@yahoo.com.br">EMAIL</a></h2>
-          <h2><a href="https://t.me/RafaCarro">TELEGRAM</a></h2>
-          <h2><a href="https://codeforces.com/profile/RafaCarro">CODEFORCES</a></h2>
-        </div>
-      </div>
-    </div>
-
-  </body>
 </html>
